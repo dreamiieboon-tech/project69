@@ -24,12 +24,12 @@ const SHEET_URL = 'https://docs.google.com/spreadsheets/d/1eNeqP5BLo-CnRuQA517EW
 
 // Fallback Mock Data for Offline/Local file access (CORS block)
 const MOCK_DATA = [
-    { code: "0001", name: "อบรมเชิงปฏิบัติการสร้างสื่อดิจิทัล", owner: "นางสาวอรนุช สมบัติ", dept: "วิชาการ", budget: 85000, spent: 10500, remaining: 74500, progress: 12.35, status: "อยู่ระหว่างดำเนินการ" },
-    { code: "0002", name: "พัฒนาทักษะการเรียนรู้ด้วย AI", owner: "นายปกรณ์ อินทรา", dept: "วิทยาศาสตร์และเทคโนโลยี", budget: 120000, spent: 32000, remaining: 88000, progress: 26.67, status: "อยู่ระหว่างดำเนินการ" },
-    { code: "0003", name: "กิจกรรมเรียนรู้ร่วมชุมชน", owner: "นางสาวจิตราภรณ์ ทองแท้", dept: "สังคมศึกษา", budget: 60000, spent: 0, remaining: 60000, progress: 0.00, status: "ยังไม่ดำเนินการ" },
-    { code: "0004", name: "อบรมพัฒนาบุคลากร", owner: "นางสาวกฤติยา พลหาญ", dept: "งบประมาณและสินทรัพย์", budget: 20000, spent: 20000, remaining: 0, progress: 100.00, status: "ดำเนินการแล้ว" },
-    { code: "0005", name: "อบรมภาวะผู้นำให้นักเรียน", owner: "นางสาวกฤติยา พลหาญ", dept: "วิชาการ", budget: 20000, spent: 0, remaining: 20000, progress: 0.00, status: "ยังไม่ดำเนินการ" },
-    { code: "0006", name: "เสริมสร้างศักยภาพครูด้วยนวัตกรรม 2", owner: "นางสาวกฤติยา พลหาญ", dept: "วิชาการ", budget: 20000, spent: 10000, remaining: 10000, progress: 50.00, status: "อยู่ระหว่างดำเนินการ" }
+    { code: "0001", name: "อบรมเชิงปฏิบัติการสร้างสื่อดิจิทัล", owner: "นางสาวอรนุช สมบัติ", dept: "วิชาการ", budget: 85000, spent: 10500, remaining: 74500, progress: 12.35, status: "อยู่ระหว่างดำเนินการ", docUrl: "https://drive.google.com/file/d/1eNeqP5BLo-CnRuQA517EW_tDQtz_Eis3XDRHIo9BEkU/view" },
+    { code: "0002", name: "พัฒนาทักษะการเรียนรู้ด้วย AI", owner: "นายปกรณ์ อินทรา", dept: "วิทยาศาสตร์และเทคโนโลยี", budget: 120000, spent: 32000, remaining: 88000, progress: 26.67, status: "อยู่ระหว่างดำเนินการ", docUrl: "https://drive.google.com/file/d/1eNeqP5BLo-CnRuQA517EW_tDQtz_Eis3XDRHIo9BEkU/view" },
+    { code: "0003", name: "กิจกรรมเรียนรู้ร่วมชุมชน", owner: "นางสาวจิตราภรณ์ ทองแท้", dept: "สังคมศึกษา", budget: 60000, spent: 0, remaining: 60000, progress: 0.00, status: "ยังไม่ดำเนินการ", docUrl: "" },
+    { code: "0004", name: "อบรมพัฒนาบุคลากร", owner: "นางสาวกฤติยา พลหาญ", dept: "งบประมาณและสินทรัพย์", budget: 20000, spent: 20000, remaining: 0, progress: 100.00, status: "ดำเนินการแล้ว", docUrl: "https://drive.google.com/file/d/1eNeqP5BLo-CnRuQA517EW_tDQtz_Eis3XDRHIo9BEkU/view" },
+    { code: "0005", name: "อบรมภาวะผู้นำให้นักเรียน", owner: "นางสาวกฤติยา พลหาญ", dept: "วิชาการ", budget: 20000, spent: 0, remaining: 20000, progress: 0.00, status: "ยังไม่ดำเนินการ", docUrl: "" },
+    { code: "0006", name: "เสริมสร้างศักยภาพครูด้วยนวัตกรรม 2", owner: "นางสาวกฤติยา พลหาญ", dept: "วิชาการ", budget: 20000, spent: 10000, remaining: 10000, progress: 50.00, status: "อยู่ระหว่างดำเนินการ", docUrl: "" }
 ];
 
 const MAP_KEYS = {
@@ -52,6 +52,19 @@ const searchInput = document.getElementById('searchInput');
 const filterDept = document.getElementById('filterDept');
 const filterStatus = document.getElementById('filterStatus');
 const projectTableBody = document.getElementById('projectTableBody');
+
+// Document Modal Elements
+const documentModal = document.getElementById('documentModal');
+const btnCloseModal = document.getElementById('btnCloseModal');
+const modalProjectName = document.getElementById('modalProjectName');
+const modalProjectCode = document.getElementById('modalProjectCode');
+const centralDocArea = document.getElementById('centralDocArea');
+const uploadArea = document.getElementById('uploadArea');
+const fileInput = document.getElementById('fileInput');
+const localDocList = document.getElementById('localDocList');
+const uploadLink = document.getElementById('uploadLink');
+
+let activeProjectCodeForModal = null;
 
 // KPIs
 const kpiTotalProjects = document.getElementById('kpiTotalProjects');
@@ -85,6 +98,40 @@ document.addEventListener('DOMContentLoaded', () => {
             handleSort(sortProp);
         });
     });
+
+    // 4. Setup Document Modal Event Listeners
+    if (btnCloseModal) {
+        btnCloseModal.addEventListener('click', closeDocModal);
+    }
+    
+    window.addEventListener('click', (e) => {
+        if (e.target === documentModal) {
+            closeDocModal();
+        }
+    });
+
+    if (uploadLink && fileInput) {
+        uploadLink.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+    }
+
+    if (uploadArea) {
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFiles(files);
+            }
+        });
+    }
 });
 
 // Theme Management
@@ -268,6 +315,13 @@ function processProjectData(rawData) {
         let status = item[MAP_KEYS.status] || 'ยังไม่ดำเนินการ';
         status = status.trim();
 
+        // Find document link dynamically (can be 'เอกสารจัดซื้อจัดจ้าง' or 'ลิงก์เอกสาร')
+        const docKey = Object.keys(item).find(k => {
+            const cleanKey = k.trim().replace(/^\uFEFF/, '');
+            return cleanKey === 'เอกสารจัดซื้อจัดจ้าง' || cleanKey === 'ลิงก์เอกสาร';
+        });
+        const docUrl = docKey ? item[docKey] : '';
+
         return {
             code: item[MAP_KEYS.code] || 'N/A',
             name: item[MAP_KEYS.name] || 'ไม่มีชื่อโครงการ',
@@ -277,7 +331,8 @@ function processProjectData(rawData) {
             spent: spent,
             remaining: remaining,
             progress: progress,
-            status: status
+            status: status,
+            docUrl: docUrl
         };
     });
 }
@@ -570,7 +625,7 @@ function renderTable() {
     projectTableBody.innerHTML = '';
 
     if (sorted.length === 0) {
-        projectTableBody.innerHTML = `<tr><td colspan="9" class="text-center py-8 text-secondary">ไม่พบรายการโครงการตามเงื่อนไขที่กำหนด</td></tr>`;
+        projectTableBody.innerHTML = `<tr><td colspan="10" class="text-center py-8 text-secondary">ไม่พบรายการโครงการตามเงื่อนไขที่กำหนด</td></tr>`;
         return;
     }
 
@@ -612,6 +667,14 @@ function renderTable() {
                 </div>
             </td>
             <td><span class="badge ${statusBadgeClass}">${escapeHTML(p.status)}</span></td>
+            <td class="text-center">
+                <button class="btn-view-doc" onclick="openDocModal('${escapeHTML(p.code)}', '${escapeHTML(p.name.replace(/'/g, "\\'"))}', '${escapeHTML(p.docUrl)}')">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span>ดูเอกสาร</span>
+                </button>
+            </td>
         `;
         projectTableBody.appendChild(tr);
     });
@@ -668,3 +731,245 @@ function escapeHTML(str) {
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
 }
+
+// IndexedDB Setup for local file uploads
+const DB_NAME = 'SchoolProcurementDB';
+const DB_VERSION = 1;
+const STORE_NAME = 'documents';
+
+function openDB() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+                db.createObjectStore(STORE_NAME, { keyPath: 'id', autoIncrement: true });
+            }
+        };
+        request.onsuccess = (e) => resolve(e.target.result);
+        request.onerror = (e) => reject(e.target.error);
+    });
+}
+
+async function addLocalDocument(projectCode, fileName, fileType, fileData) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const doc = {
+            projectCode,
+            fileName,
+            fileType,
+            fileData,
+            uploadedAt: new Date().toISOString()
+        };
+        const request = store.add(doc);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = (e) => reject(e.target.error);
+    });
+}
+
+async function getLocalDocuments(projectCode) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.getAll();
+        request.onsuccess = (e) => {
+            const allDocs = e.target.result;
+            const filtered = allDocs.filter(d => d.projectCode === projectCode);
+            resolve(filtered);
+        };
+        request.onerror = (e) => reject(e.target.error);
+    });
+}
+
+async function deleteLocalDocument(id) {
+    const db = await openDB();
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(STORE_NAME, 'readwrite');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.delete(id);
+        request.onsuccess = () => resolve();
+        request.onerror = (e) => reject(e.target.error);
+    });
+}
+
+// Modal UI Control
+async function openDocModal(code, name, docUrl) {
+    activeProjectCodeForModal = code;
+    modalProjectName.textContent = name;
+    modalProjectCode.textContent = `รหัสโครงการ: ${code}`;
+    
+    // 1. Render Google Drive Document (Central Link)
+    if (docUrl && docUrl.trim() !== '' && docUrl !== 'undefined') {
+        centralDocArea.innerHTML = `
+            <div class="central-doc-card">
+                <span class="central-doc-card-text">📄 เอกสารหลักโครงการ (คลาวด์/Drive)</span>
+                <a href="${escapeHTML(docUrl)}" target="_blank" class="btn-view-doc" style="background: var(--success-bg); color: var(--success); border-color: var(--success);">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                        <polyline points="15 3 21 3 21 9"/>
+                        <line x1="10" y1="14" x2="21" y2="3"/>
+                    </svg>
+                    <span>เปิดเอกสาร</span>
+                </a>
+            </div>
+        `;
+    } else {
+        centralDocArea.innerHTML = `
+            <div class="central-doc-empty">
+                ยังไม่มีการเชื่อมโยงเอกสารส่วนกลาง (สามารถเพิ่มได้โดยระบุลิงก์ในแผ่นงาน Google Sheet)
+            </div>
+        `;
+    }
+    
+    // 2. Render Local Documents from IndexedDB
+    await renderLocalDocList();
+    
+    // 3. Show Modal
+    documentModal.classList.add('active');
+}
+
+function closeDocModal() {
+    documentModal.classList.remove('active');
+    activeProjectCodeForModal = null;
+    fileInput.value = '';
+}
+
+// Expose to window object for inline onclick
+window.openDocModal = openDocModal;
+window.closeDocModal = closeDocModal;
+
+async function renderLocalDocList() {
+    if (!activeProjectCodeForModal) return;
+    localDocList.innerHTML = '';
+    
+    try {
+        const docs = await getLocalDocuments(activeProjectCodeForModal);
+        
+        docs.forEach(doc => {
+            const div = document.createElement('div');
+            div.className = 'local-doc-item';
+            
+            // format date
+            const dateStr = new Date(doc.uploadedAt).toLocaleDateString('th-TH') + ' ' + new Date(doc.uploadedAt).toLocaleTimeString('th-TH', {hour: '2-digit', minute:'2-digit'}) + ' น.';
+            // format size
+            const sizeInBytes = Math.round((doc.fileData.length * 3) / 4);
+            const sizeStr = sizeInBytes > 1024 * 1024 
+                ? (sizeInBytes / (1024 * 1024)).toFixed(2) + ' MB'
+                : (sizeInBytes / 1024).toFixed(1) + ' KB';
+
+            div.innerHTML = `
+                <div class="doc-info">
+                    <span class="doc-name" title="${escapeHTML(doc.fileName)}">${escapeHTML(doc.fileName)}</span>
+                    <span class="doc-meta">ขนาด: ${sizeStr} | อัปโหลด: ${dateStr}</span>
+                </div>
+                <div class="doc-actions">
+                    <button class="btn-doc-action download" title="ดาวน์โหลดไฟล์" onclick="downloadFile(${doc.id})">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                    </button>
+                    <button class="btn-doc-action delete" title="ลบไฟล์" onclick="deleteFile(${doc.id})">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="3 6 5 6 21 6"/>
+                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            <line x1="10" y1="11" x2="10" y2="17"/>
+                            <line x1="14" y1="11" x2="14" y2="17"/>
+                        </svg>
+                    </button>
+                </div>
+            `;
+            localDocList.appendChild(div);
+        });
+    } catch (err) {
+        console.error('Error rendering local document list:', err);
+        localDocList.innerHTML = `<div style="color: var(--danger); text-align: center; font-size: 0.8rem; padding: 1rem;">เกิดข้อผิดพลาดในการโหลดรายการเอกสาร</div>`;
+    }
+}
+
+// File Upload Logic
+async function handleFileSelect(e) {
+    const files = e.target.files;
+    if (files.length > 0) {
+        await handleFiles(files);
+    }
+}
+
+async function handleFiles(files) {
+    if (!activeProjectCodeForModal) return;
+    
+    for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        
+        // 5MB limit
+        if (file.size > 5 * 1024 * 1024) {
+            alert(`ไฟล์ ${file.name} มีขนาดใหญ่เกินไป (จำกัดไม่เกิน 5MB)`);
+            continue;
+        }
+        
+        try {
+            const fileData = await fileToBase64(file);
+            await addLocalDocument(activeProjectCodeForModal, file.name, file.type, fileData);
+        } catch (err) {
+            console.error('Error uploading file:', err);
+            alert(`ไม่สามารถอัปโหลดไฟล์ ${file.name} ได้`);
+        }
+    }
+    
+    await renderLocalDocList();
+    fileInput.value = '';
+}
+
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = error => reject(error);
+    });
+}
+
+// Download local file
+async function downloadFile(id) {
+    try {
+        const db = await openDB();
+        const transaction = db.transaction(STORE_NAME, 'readonly');
+        const store = transaction.objectStore(STORE_NAME);
+        const request = store.get(id);
+        
+        request.onsuccess = (e) => {
+            const doc = e.target.result;
+            if (!doc) return;
+            
+            const link = document.createElement('a');
+            link.href = doc.fileData;
+            link.download = doc.fileName;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        };
+    } catch (err) {
+        console.error('Error downloading file:', err);
+        alert('เกิดข้อผิดพลาดในการดาวน์โหลดไฟล์');
+    }
+}
+
+// Delete local file
+async function deleteFile(id) {
+    if (!confirm('คุณแน่ใจหรือไม่ว่าต้องการลบเอกสารนี้ออกจากเครื่องคอมพิวเตอร์?')) return;
+    
+    try {
+        await deleteLocalDocument(id);
+        await renderLocalDocList();
+    } catch (err) {
+        console.error('Error deleting file:', err);
+        alert('ไม่สามารถลบไฟล์ได้');
+    }
+}
+
+window.downloadFile = downloadFile;
+window.deleteFile = deleteFile;

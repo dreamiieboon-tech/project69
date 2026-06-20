@@ -823,3 +823,345 @@ html, body {
         gap: 0.5rem;
     }
 }
+
+/* Document Modal Styles */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: rgba(0, 0, 0, 0.6);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.modal-backdrop.active {
+    display: flex;
+    opacity: 1;
+}
+
+.modal-content {
+    width: 90%;
+    max-width: 650px;
+    max-height: 90vh;
+    background-color: var(--bg-card);
+    border: 1px solid var(--card-border);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-main);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transform: scale(0.95);
+    transition: transform var(--transition-normal);
+}
+
+.modal-backdrop.active .modal-content {
+    transform: scale(1);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--table-border);
+}
+
+.modal-header h2 {
+    font-family: var(--font-header);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.modal-subtitle {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 0.15rem;
+}
+
+.btn-close {
+    background: transparent;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 1.75rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: color var(--transition-fast);
+    padding: 0 0.5rem;
+}
+
+.btn-close:hover {
+    color: var(--danger);
+}
+
+.modal-body {
+    padding: 1.5rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.doc-section h3 {
+    font-family: var(--font-header);
+    font-size: 1rem;
+    font-weight: 500;
+    margin-bottom: 0.75rem;
+    color: var(--text-primary);
+}
+
+.modal-divider {
+    border: none;
+    border-top: 1px solid var(--table-border);
+    margin: 0.25rem 0;
+}
+
+/* Upload Area (Drag & Drop) */
+.upload-area {
+    border: 2px dashed var(--card-border);
+    border-radius: var(--border-radius-md);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.1);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+[data-theme="light"] .upload-area {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+.upload-area:hover, .upload-area.dragover {
+    border-color: var(--primary);
+    background: var(--primary-glow);
+    box-shadow: 0 0 15px var(--primary-glow);
+}
+
+.upload-icon {
+    width: 38px;
+    height: 38px;
+    color: var(--text-muted);
+    margin-bottom: 0.25rem;
+    transition: color var(--transition-fast);
+}
+
+.upload-area:hover .upload-icon, .upload-area.dragover .upload-icon {
+    color: var(--primary);
+}
+
+.upload-area p {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.upload-link {
+    color: var(--primary-light);
+    font-weight: 500;
+    text-decoration: underline;
+}
+
+[data-theme="light"] .upload-link {
+    color: var(--primary);
+}
+
+.upload-note {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+/* Local Document List & Items */
+.local-doc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-height: 160px;
+    overflow-y: auto;
+    padding-right: 0.25rem;
+}
+
+.local-doc-list:empty::after {
+    content: "ไม่มีเอกสารที่บันทึกในเครื่องคอมพิวเตอร์นี้";
+    display: block;
+    padding: 1.25rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    background: rgba(0, 0, 0, 0.08);
+    border-radius: var(--border-radius-sm);
+    border: 1px dashed var(--table-border);
+}
+
+.local-doc-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.65rem 0.85rem;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--card-border);
+    border-radius: var(--border-radius-sm);
+    transition: all var(--transition-fast);
+}
+
+[data-theme="light"] .local-doc-item {
+    background: rgba(0, 0, 0, 0.01);
+}
+
+.local-doc-item:hover {
+    border-color: var(--primary-light);
+    background: var(--table-hover);
+}
+
+.doc-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    overflow: hidden;
+}
+
+.doc-name {
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-primary);
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    overflow: hidden;
+}
+
+.doc-meta {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+}
+
+.doc-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-doc-action {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 4px;
+    color: var(--text-secondary);
+    transition: all var(--transition-fast);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btn-doc-action svg {
+    width: 16px;
+    height: 16px;
+}
+
+.btn-doc-action.download:hover {
+    color: var(--success);
+    background: var(--success-bg);
+}
+
+.btn-doc-action.delete:hover {
+    color: var(--danger);
+    background: var(--danger-bg);
+}
+
+/* Info Callout Box */
+.info-callout {
+    background-color: var(--info-bg);
+    border: 1px solid var(--info);
+    border-radius: var(--border-radius-md);
+    padding: 0.85rem 1.1rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    color: var(--text-primary);
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+
+.info-icon {
+    width: 20px;
+    height: 20px;
+    color: var(--info);
+    flex-shrink: 0;
+    margin-top: 0.1rem;
+}
+
+.info-callout p strong {
+    color: var(--text-primary);
+}
+
+/* Central Document Download Card */
+.central-doc-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.85rem 1.1rem;
+    background: linear-gradient(135deg, var(--primary-glow), rgba(236,72,153,0.05));
+    border: 1px dashed var(--primary-light);
+    border-radius: var(--border-radius-md);
+}
+
+.central-doc-card-text {
+    font-size: 0.82rem;
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.central-doc-empty {
+    padding: 0.85rem;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    background: rgba(0, 0, 0, 0.05);
+    border: 1px dashed var(--table-border);
+    border-radius: var(--border-radius-md);
+}
+
+/* Table Document View Button */
+.btn-view-doc {
+    background: rgba(139, 92, 246, 0.08);
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    color: var(--primary-light);
+    padding: 0.3rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    cursor: pointer;
+    font-family: var(--font-header);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    transition: all var(--transition-fast);
+}
+
+[data-theme="light"] .btn-view-doc {
+    background: rgba(109, 40, 217, 0.06);
+    border-color: rgba(109, 40, 217, 0.15);
+    color: var(--primary);
+}
+
+.btn-view-doc:hover {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white !important;
+    box-shadow: 0 2px 8px var(--primary-glow);
+}
+
+.btn-view-doc svg {
+    width: 13px;
+    height: 13px;
+    stroke-width: 2.2px;
+}

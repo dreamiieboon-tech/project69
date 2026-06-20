@@ -217,11 +217,12 @@
                                 <th class="sortable align-right" data-sort="remaining">คงเหลือ <span class="sort-icon"></span></th>
                                 <th class="sortable" data-sort="progress">ความคืบหน้า <span class="sort-icon"></span></th>
                                 <th class="sortable" data-sort="status">สถานะ <span class="sort-icon"></span></th>
+                                <th class="text-center">เอกสาร</th>
                             </tr>
                         </thead>
                         <tbody id="projectTableBody">
                             <tr>
-                                <td colspan="9" class="text-center py-8">กำลังดึงข้อมูล...</td>
+                                <td colspan="10" class="text-center py-8">กำลังดึงข้อมูล...</td>
                             </tr>
                         </tbody>
                     </table>
@@ -232,6 +233,64 @@
         <footer class="footer">
             <p>© 2026 โรงเรียนสตรีกำแพงเพชร. ข้อมูลเชื่อมต่อสดผ่าน Google Sheets.</p>
         </footer>
+    </div>
+
+    <!-- Document Modal -->
+    <div id="documentModal" class="modal-backdrop">
+        <div class="modal-content glass">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modalProjectName">เอกสารจัดซื้อจัดจ้าง</h2>
+                    <p id="modalProjectCode" class="modal-subtitle">รหัสโครงการ: -</p>
+                </div>
+                <button class="btn-close" id="btnCloseModal" title="ปิดหน้าต่าง">&times;</button>
+            </div>
+            
+            <div class="modal-body">
+                <!-- Central link (Google Drive) -->
+                <div class="doc-section">
+                    <h3>📁 เอกสารส่วนกลาง (จาก Google Sheets)</h3>
+                    <div id="centralDocArea">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+                
+                <hr class="modal-divider">
+                
+                <!-- Local uploads (IndexedDB) -->
+                <div class="doc-section">
+                    <h3>📤 อัปโหลดเอกสารจัดซื้อจัดจ้าง (ในเครื่องคอมพิวเตอร์นี้)</h3>
+                    <div class="upload-area" id="uploadArea">
+                        <input type="file" id="fileInput" multiple style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="upload-icon">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" y1="3" x2="12" y2="15"/>
+                        </svg>
+                        <p>ลากไฟล์มาวางที่นี่ หรือ <span class="upload-link" id="uploadLink">คลิกเพื่อเลือกไฟล์</span></p>
+                        <span class="upload-note">รองรับไฟล์ PDF, Word, Excel หรือรูปภาพ (ไม่เกิน 5MB)</span>
+                    </div>
+                    
+                    <h4 class="sub-title" style="margin-top: 1.25rem; font-family: var(--font-header); font-size: 0.95rem; font-weight: 500;">รายการเอกสารในเครื่องนี้</h4>
+                    <div class="local-doc-list" id="localDocList">
+                        <!-- Rendered by JS -->
+                    </div>
+                </div>
+                
+                <!-- Info Callout -->
+                <div class="info-callout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="info-icon">
+                        <circle cx="12" cy="12" r="10"/>
+                        <line x1="12" y1="16" x2="12" y2="12"/>
+                        <line x1="12" y1="8" x2="12.01" y2="8"/>
+                    </svg>
+                    <p>
+                        <strong>คำแนะนำ:</strong> เนื่องจากแดชบอร์ดนี้จัดทำแบบไม่มีเซิร์ฟเวอร์ฐานข้อมูล ไฟล์ที่อัปโหลดในหน้านี้จะถูกเก็บใน <strong>ความจำของเบราว์เซอร์เครื่องนี้เท่านั้น (IndexedDB)</strong> ผู้ใช้อื่นจะไม่เห็นเอกสารดังกล่าว 
+                        หากต้องการเผยแพร่เอกสารให้ผู้บริหารทุกท่านเข้าถึงได้ร่วมกัน กรุณาอัปโหลดลง Google Drive และนำลิงก์แชร์มาใส่ในคอลัมน์ชื่อ <strong>"เอกสารจัดซื้อจัดจ้าง"</strong> หรือ <strong>"ลิงก์เอกสาร"</strong> ใน Google Sheet
+                    </p>
+                </div>
+            </div>
+        </div>
     </div>
 </body>
 </html>
