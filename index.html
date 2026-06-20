@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Executive Dashboard | โรงเรียนสตรีกำแพงเพชร</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css">
+    <script src="app.js" defer></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo-area">
+                <div class="logo-circle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>โรงเรียนสตรีกำแพงเพชร</h1>
+                    <p>ระบบติดตามแผนงานโครงการสำหรับผู้บริหาร</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="sync-status" id="syncStatus">
+                    <span class="status-indicator warning"></span>
+                    <span class="status-text">กำลังโหลดข้อมูล...</span>
+                </div>
+                
+                <button class="btn btn-icon" id="btnRefresh" title="ดึงข้อมูลล่าสุด">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="refreshIcon">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                    </svg>
+                    <span>ดึงข้อมูลล่าสุด</span>
+                </button>
+                
+                <button class="btn btn-icon theme-toggle" id="themeToggle" title="สลับธีม มืด/สว่าง">
+                    <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                    <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <!-- KPI Summary Cards -->
+            <section class="kpi-grid">
+                <!-- KPI 1: Projects Count -->
+                <div class="kpi-card glass">
+                    <div class="kpi-icon color-blue">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>โครงการทั้งหมด</h3>
+                        <p class="kpi-value" id="kpiTotalProjects">-</p>
+                        <span class="kpi-subtext">โครงการตามแผนงาน</span>
+                    </div>
+                </div>
+
+                <!-- KPI 2: Total Budget -->
+                <div class="kpi-card glass">
+                    <div class="kpi-icon color-purple">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="1" x2="12" y2="23"/>
+                            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>งบประมาณทั้งหมด</h3>
+                        <p class="kpi-value" id="kpiTotalBudget">-</p>
+                        <span class="kpi-subtext">ตามแผนงบประมาณประจำปี</span>
+                    </div>
+                </div>
+
+                <!-- KPI 3: Total Spent -->
+                <div class="kpi-card glass">
+                    <div class="kpi-icon color-red">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/>
+                            <path d="M12 8v4l3 3"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>เบิกจ่ายแล้ว</h3>
+                        <p class="kpi-value text-spent" id="kpiSpentBudget">-</p>
+                        <span class="kpi-subtext" id="kpiSpentPercent">คิดเป็น -% ของงบประมาณ</span>
+                    </div>
+                </div>
+
+                <!-- KPI 4: Total Remaining -->
+                <div class="kpi-card glass">
+                    <div class="kpi-icon color-green">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                            <polyline points="22 4 12 14.01 9 11.01"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>งบประมาณคงเหลือ</h3>
+                        <p class="kpi-value text-remaining" id="kpiRemainingBudget">-</p>
+                        <span class="kpi-subtext" id="kpiRemainingPercent">คิดเป็น -% ของงบประมาณ</span>
+                    </div>
+                </div>
+
+                <!-- KPI 5: Average Progress -->
+                <div class="kpi-card glass">
+                    <div class="kpi-icon color-gold">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                        </svg>
+                    </div>
+                    <div class="kpi-info">
+                        <h3>ภาพรวมความคืบหน้า</h3>
+                        <p class="kpi-value" id="kpiAvgProgress">-</p>
+                        <div class="progress-bar-container mini">
+                            <div class="progress-bar" id="kpiAvgProgressBar" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Visual Charts Section -->
+            <section class="charts-grid">
+                <!-- Budget Chart -->
+                <div class="chart-card glass">
+                    <div class="chart-header">
+                        <h2>เปรียบเทียบงบประมาณตามกลุ่มงาน</h2>
+                        <span class="chart-subtitle">แสดงงบประมาณจัดสรรเทียบกับงบประมาณที่ใช้จริง</span>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Status Distribution Chart -->
+                <div class="chart-card glass">
+                    <div class="chart-header">
+                        <h2>สัดส่วนสถานะโครงการ</h2>
+                        <span class="chart-subtitle">จำนวนและสัดส่วนร้อยละโครงการตามสถานะ</span>
+                    </div>
+                    <div class="chart-container doughnut">
+                        <canvas id="statusChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Details Table Section -->
+            <section class="details-section glass">
+                <div class="section-header">
+                    <h2>รายละเอียดและรายการโครงการทั้งหมด</h2>
+                    
+                    <div class="filter-controls">
+                        <!-- Search Box -->
+                        <div class="search-box">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="search-icon">
+                                <circle cx="11" cy="11" r="8"/>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            </svg>
+                            <input type="text" id="searchInput" placeholder="ค้นหาชื่อโครงการ หรือผู้รับผิดชอบ...">
+                        </div>
+                        
+                        <!-- Department Filter -->
+                        <div class="select-wrapper">
+                            <select id="filterDept">
+                                <option value="">ทุกกลุ่มงาน</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Status Filter -->
+                        <div class="select-wrapper">
+                            <select id="filterStatus">
+                                <option value="">ทุกสถานะ</option>
+                                <option value="ยังไม่ดำเนินการ">ยังไม่ดำเนินการ</option>
+                                <option value="อยู่ระหว่างดำเนินการ">อยู่ระหว่างดำเนินการ</option>
+                                <option value="ดำเนินการแล้ว">ดำเนินการแล้ว</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table class="project-table" id="projectTable">
+                        <thead>
+                            <tr>
+                                <th class="sortable asc" data-sort="code">รหัส <span class="sort-icon"></span></th>
+                                <th class="sortable" data-sort="name">ชื่อโครงการ <span class="sort-icon"></span></th>
+                                <th class="sortable" data-sort="owner">ผู้รับผิดชอบ <span class="sort-icon"></span></th>
+                                <th class="sortable" data-sort="dept">กลุ่มงาน <span class="sort-icon"></span></th>
+                                <th class="sortable align-right" data-sort="budget">งบประมาณ <span class="sort-icon"></span></th>
+                                <th class="sortable align-right" data-sort="spent">ใช้ไปแล้ว <span class="sort-icon"></span></th>
+                                <th class="sortable align-right" data-sort="remaining">คงเหลือ <span class="sort-icon"></span></th>
+                                <th class="sortable" data-sort="progress">ความคืบหน้า <span class="sort-icon"></span></th>
+                                <th class="sortable" data-sort="status">สถานะ <span class="sort-icon"></span></th>
+                            </tr>
+                        </thead>
+                        <tbody id="projectTableBody">
+                            <tr>
+                                <td colspan="9" class="text-center py-8">กำลังดึงข้อมูล...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>© 2026 โรงเรียนสตรีกำแพงเพชร. ข้อมูลเชื่อมต่อสดผ่าน Google Sheets.</p>
+        </footer>
+    </div>
+</body>
+</html>
